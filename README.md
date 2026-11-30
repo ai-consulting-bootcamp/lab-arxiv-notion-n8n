@@ -1,7 +1,5 @@
 # Research in, Notion out
 
-**Track:** Module 3 — RAG, LangChain, agents · **When:** Week 5, Day 2 · **Status:** Optional / Extra
-
 This repository contains everything you need for this lab.
 
 ## Files

@@ -6,6 +6,18 @@
 > request back into this repository. An AI reviewer will check your PR against `rubric.md` and
 > leave feedback directly on the PR. See `README.md` for the full workflow.
 
+## Core path
+
+1. Complete **Step 1: Create Notion Database**.
+2. Complete **Step 2: Create n8n Workflow Structure**.
+3. Complete **Step 3: Configure Webhook Node**.
+4. Complete **Step 4: Extract Paper ID**.
+5. Complete **Step 5: Fetch Paper from arXiv API**.
+6. Complete **Step 6: Parse XML Response**.
+7. Complete **Step 7: Summarize with OpenAI**.
+
+> **Work requirement:** The tips provide guidance and partial templates. They do not provide the complete solution. You must do the work, run the checks, and explain your own result.
+
 ## Learning Goal
 
 You will build one Personal Productivity Tool - arXiv Research Summarizer (n8n + Notion) workflow path and prove data moves from input to output correctly.
@@ -22,6 +34,9 @@ Submit one `lab_proof.md` with the workflow export or configuration, one executi
 
 ## Pseudocode
 
+<details>
+<summary>Show code for this step (text)</summary>
+
 ```text
 INPUT: source event, message, ticket, or payload
 DECIDE: required fields, routing rule, and destination
@@ -30,9 +45,14 @@ VERIFY: inspect one successful run and output artifact
 EXPLAIN: justify the mapping and operational risk
 ```
 
+</details>
+
 ## Prompt Discipline
 
 Use AI for review, debugging, or critique. Do not ask it to produce the final artifact or final answer.
+
+<details>
+<summary>Show code for this step (text)</summary>
 
 ```text
 Role: Workflow reviewer
@@ -42,6 +62,8 @@ Constraints: Do not build the workflow for me. Find brittle mappings and missing
 Output format: three workflow risks, two trace checks, and one simplification.
 Verification: Name the execution evidence that proves the workflow ran.
 ```
+
+</details>
 
 ## Build
 
@@ -96,6 +118,9 @@ Do:
    - Respond to Webhook (confirmation)
 
 **Workflow overview:**
+<details>
+<summary>Show code for this step (code)</summary>
+
 ```
 Webhook (POST arxiv_url)
   ↓
@@ -114,6 +139,8 @@ Notion (Create page)
 Respond to Webhook (Success message)
 ```
 
+</details>
+
 ---
 
 ### Step 3: Configure Webhook Node
@@ -129,21 +156,31 @@ Do: Set up webhook to receive arXiv URLs.
 3. Copy the webhook URL (you'll need it to test)
 
 **Expected input:**
+<details>
+<summary>Show code for this step (json)</summary>
+
 ```json
 {
   "arxiv_url": "https://arxiv.org/abs/2301.12345"
 }
 ```
 
+</details>
+
 **Test the webhook:**
 
 After activating your workflow, n8n will show the live webhook URL in the Webhook node panel (e.g. `https://YOUR-SUBDOMAIN.app.n8n.cloud/webhook/arxiv-summarizer` for n8n Cloud, or `http://localhost:5678/webhook/arxiv-summarizer` for self-hosted). Copy that URL and test it:
+
+<details>
+<summary>Show code for this step (bash)</summary>
 
 ```bash
 curl -X POST <your-webhook-url> \
   -H "Content-Type: application/json" \
   -d '{"arxiv_url": "https://arxiv.org/abs/2301.12345"}'
 ```
+
+</details>
 
 ---
 
@@ -279,7 +316,7 @@ Before configuring the Notion node, you need an integration token:
 
 > 💡 **Tip:** the [n8n Notion node docs](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.notion/) are the fastest way to reconcile "Database ID" vs "Data Source" language if your panel looks different from these instructions.
 
-**Getting Database ID:**
+**Getting Database ID (only if your Notion node asks for a raw Database ID instead of a Data Source):**
 1. Open your Notion database
 2. Copy the URL
 3. Extract the ID (the long string between the last `/` and `?`)
@@ -365,10 +402,10 @@ Do: Test the end-to-end solution
 - **Solution:** Verify paper ID format, check API rate limits, ensure URL encoding is correct
 
 **Issue:** XML parsing fails
-- **Solution:** Check XML structure, verify regex patterns, consider using XML parsing library
+- **Solution:** Check XML structure, confirm the HTTP Request node's Response Format is **Text** and the XML node's Property Name is `data`, then inspect the XML node output before writing Set expressions
 
 **Issue:** Notion page not created or "Could not find database" error
-- **Solution:** (1) Confirm you shared the database with your Notion integration (open the database to **...** menu to **Add connections**). (2) Verify the database ID: it's the 32-character string in the database URL between the last `/` and the `?v=`. (3) Check that property names in the Notion node exactly match your database column names (case-sensitive). (4) Confirm the credential token is the **Internal Integration Token**, not an OAuth token.
+- **Solution:** (1) Confirm you shared the database with your Notion integration (open the database to **...** menu to **Add connections**). (2) Verify you selected the right Data Source or, on node versions that ask for a raw ID, the database ID: it's the 32-character string in the database URL between the last `/` and the `?v=`. (3) Check that property names in the Notion node exactly match your database column names (case-sensitive). (4) Confirm the credential token is the **Internal Integration Token**, not an OAuth token.
 
 **Issue:** Summary is too long/short
 - **Solution:** Adjust max_tokens, modify prompt, try different models
@@ -393,3 +430,41 @@ Before you submit:
 
 - Add one operational control: retry handling, error notification, duplicate detection, audit logging, or a second route.
 - Create a small UI with vibecoding only if it safely submits or previews the workflow input. Deploy only if no credentials are exposed.
+
+## Progressive tips and templates
+
+Use this section after you try the core path.
+
+### Tip 1: Complete one checkpoint
+
+Finish one task and record its evidence before you start the next task.
+
+### Tip 2: Open only the help for the current task
+
+If the lab contains a collapsed code block, open the block for the current step. The block is a partial template. It is not the complete solution.
+
+### Tip 3: Ask for one missing piece
+
+If you are stuck, state the task, the result you expected, the result you observed, and the smallest check you tried.
+
+## Learning flow and CFU
+
+Use this workflow for the lab.
+
+1. Complete the core path before you start optional work.
+2. Work on one step at a time. Use a 20-minute work block.
+3. After each block, write one sentence: what changed, what you observed, or what you will check next.
+4. If you are stuck for 10 minutes, stop. Record the symptom, two possible causes, and the smallest next check.
+5. Use AI for explanation, review, or debugging. Keep the final code, evidence, and decisions in your own files.
+
+### CFU check
+
+Submit `lab_proof.md` with these five items:
+
+- The lab goal and the artifact that you changed.
+- One input or run and the evidence that it produced.
+- The final output.
+- One failure, limitation, or unanswered question.
+- One reusable rule for your next lab.
+
+Use short sentences. Name files, commands, inputs, and outputs. This check supports clear technical writing, focused task steps, and structured reflection.
